@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vardan Desai · Portfolio</title>
+<meta name="description" content="Vardan Desai: AI/ML engineering student at Woxsen University exploring Generative AI, Agentic AI and software development. An interactive pixel-art 3D portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="tint"></div><div id="vig"></div>
+<div id="track"></div>
+
+<div id="title">
+  <h1 class="outl" id="tName">Vardan Desai</h1>
+  <div class="card wood">
+    <p id="tRole">AI/ML Engineering Student | Exploring Generative AI, Agentic AI &amp; Software Development</p>
+    <div class="row"><button class="btn red" id="start">Start walking</button><button class="btn" id="tj">Open journal</button></div>
+  </div>
+</div>
+<div id="hint" class="outl">Scroll to step outside<i></i></div>
+
+<button class="btn" id="jbtn" aria-haspopup="dialog">Journal</button>
+<div id="clock" class="wood" aria-live="off"><div class="d" id="cDay">Mon. 1</div><div class="t" id="cTime">6:00am</div><div class="v" id="cVis">Visited 0/7</div></div>
+<div id="energy" class="wood" aria-hidden="true"><i id="eFill" style="height:100%"></i></div>
+<div id="banner" class="outl" aria-live="polite"></div>
+<aside id="panel" class="wood" aria-live="polite"><div class="ph" id="pHead"></div><div class="pb" id="pBody"></div></aside>
+<nav id="bar" class="wood" aria-label="Valley areas"></nav>
+
+<div id="journal" role="dialog" aria-modal="true" aria-label="Portfolio journal">
+  <div class="book wood"><div class="jt"><strong>Journal</strong><button class="btn" id="jclose">Close</button></div><div class="pages" id="jPages"></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# local reference copy of the original template (third-party content)
+_reference/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# env / secrets
+.env
+.env.*
+
+# dependencies / builds
+node_modules/
+dist/
