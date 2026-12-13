@@ -81,5 +81,6 @@ article{padding:10px 0;border-bottom:3px dotted rgba(110,58,28,.3)}article:last-
  #clock{min-width:0;padding:6px 10px}#clock .t{font-size:26px}#clock .d{font-size:16px}
  #hint{bottom:100px}
 }
+@media(max-width:600px){#banner{top:124px;font-size:26px}#banner small{font-size:20px}}
 @media(max-width:600px){.stats b{font-size:22px}.crow{grid-template-columns:1fr;gap:0}#jbtn{padding:4px 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
