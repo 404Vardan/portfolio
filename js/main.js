@@ -275,7 +275,7 @@ function burst(){const c=new THREE.Color(['#ff6b8b','#ffd84a','#5fd3e8','#b48cff
  for(let k=0;k<40;k++){const j=fwNext++%FW;const a=rnd()*Math.PI*2,b=Math.acos(2*rnd()-1),sp=3+rnd()*2;fwPos.set([ox,oy,oz],j*3);fwVel.set([Math.sin(b)*Math.cos(a)*sp,Math.cos(b)*sp,Math.sin(b)*Math.sin(a)*sp],j*3);fwCol.set([c.r,c.g,c.b],j*3);fwLife[j]=1.4+rnd()*.5}}
 
 /* ---- day cycle ---- */
-const KF=[[0,'#ffd2a1',.7,'#ffe3c4',.55,'#ffe7d2'],[.18,'#fff4e0',.95,'#d9ecff',.6,'#ffffff'],[.62,'#fff1d6',.95,'#d9ecff',.6,'#ffffff'],[.8,'#ff9a5c',.75,'#ffc29a',.5,'#ffcaa6'],[.9,'#9aa0e0',.5,'#7a88cc',.65,'#a8aee0'],[1,'#8a94dc',.45,'#6a78b8',.65,'#9aa2d8']].map(k=>[k[0],new THREE.Color(k[1]),k[2],new THREE.Color(k[3]),k[4],new THREE.Color(k[5])]);
+const KF=[[0,'#ffd2a1',.7,'#ffe3c4',.55,'#ffe7d2'],[.18,'#fff4e0',.95,'#d9ecff',.6,'#ffffff'],[.62,'#fff1d6',.95,'#d9ecff',.6,'#ffffff'],[.8,'#ffb27a',.8,'#ffd6b5',.55,'#ffe0c8'],[.9,'#9aa0e0',.5,'#7a88cc',.65,'#a8aee0'],[1,'#8a94dc',.45,'#6a78b8',.65,'#9aa2d8']].map(k=>[k[0],new THREE.Color(k[1]),k[2],new THREE.Color(k[3]),k[4],new THREE.Color(k[5])]);
 const cT=new THREE.Color(),tintEl=$('tint');let tintHex='';
 function dayAt(t){let j=0;while(j<KF.length-2&&t>KF[j+1][0])j++;const a=KF[j],b=KF[j+1],k=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0])));
  sun.color.copy(a[1]).lerp(b[1],k);sun.intensity=lerp(a[2],b[2],k);hemi.color.copy(a[3]).lerp(b[3],k);hemi.intensity=lerp(a[4],b[4],k);cT.copy(a[5]).lerp(b[5],k);const hx=cT.getHexString();if(hx!==tintHex){tintHex=hx;tintEl.style.background='#'+hx}}
