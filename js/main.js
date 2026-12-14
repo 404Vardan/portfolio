@@ -57,7 +57,12 @@ function jump(i){const m=document.documentElement.scrollHeight-innerHeight;scrol
 /* journal */
 $('jPages').innerHTML=AREAS.map(a=>`<section><p class=jh>${esc(a.place)} · ${esc(a.label)}</p>${a.k==='about'?'':`<h2>${esc(a.label)}</h2>`}${sectionHTML(a.k)}</section>`).join('');
 const J=$('journal');
-const openJ=()=>{J.classList.add('on');$('jclose').focus()},closeJ=()=>{J.classList.remove('on');$('jbtn').focus()};
+let jFrom=null;
+const openJ=()=>{jFrom=document.activeElement;J.classList.add('on');document.documentElement.classList.add('jopen');$('jclose').focus()};
+const closeJ=()=>{J.classList.remove('on');document.documentElement.classList.remove('jopen');(jFrom&&jFrom.isConnected&&jFrom!==document.body?jFrom:$('jbtn')).focus()};
+/* keep Tab inside the open journal */
+J.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const f=[...J.querySelectorAll('button,a[href]')],a=f[0],z=f[f.length-1];
+ if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 $('jbtn').onclick=openJ;$('tj').onclick=openJ;$('jclose').onclick=closeJ;
 J.addEventListener('click',e=>{if(e.target===J)closeJ()});
 $('start').onclick=()=>jump(0);
