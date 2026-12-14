@@ -11,7 +11,11 @@ B.Tech CSE (AI & ML) · Woxsen University, Hyderabad
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 
+**[▶ Play it live](https://404vardan.github.io/portfolio/)**
+
 </div>
+
+![Valley Portfolio: the farmhouse opens and the About panel appears](assets/images/preview.png)
 
 ---
 
@@ -42,6 +46,8 @@ Short on time? Open the **📖 Journal**: it has the whole portfolio on one page
 - **Data-driven world.** Crops, crystals and trophies are generated from the portfolio content.
 - **Accessible shortcuts.** Use the hotbar or keys to jump anywhere, plus a full-text journal and a reduced-motion setting.
 - **Works on phones.** On mobile, the info panels become bottom sheets.
+- **Shareable sections.** Every building has its own link, such as `#projects` or `#contact`.
+- **Works everywhere.** Without 3D support the panels still follow your scroll, and without JavaScript a short summary appears.
 
 ## 🎮 Controls
 
@@ -51,6 +57,12 @@ Short on time? Open the **📖 Journal**: it has the whole portfolio on one page
 | `1` – `7` or hotbar | Jump to a building |
 | `J` | Open / close the journal |
 | `Esc` | Close the journal |
+
+### 🔗 Direct links
+
+`#about` · `#skills` · `#experience` · `#projects` · `#education` · `#achievements` · `#contact`
+
+For example: <https://404vardan.github.io/portfolio/#projects>
 
 ## 💎 Featured Projects
 
@@ -78,6 +90,11 @@ cd portfolio
 npx serve .
 ```
 
+## ✏️ Editing content
+
+All text lives in `js/data.js`. The world updates itself to match: one soil row per skill
+category and one crop per technology, one crystal per project, and one trophy per achievement.
+
 ## 📁 Structure
 
 ```
@@ -85,7 +102,7 @@ npx serve .
 ├── css/styles.css    pixel-art UI styling
 ├── js/data.js        all portfolio content
 ├── js/main.js        UI logic + Three.js world
-└── assets/           screenshots & resume
+└── assets/images/    preview image for README and link previews
 ```
 
 ## 📬 Contact
