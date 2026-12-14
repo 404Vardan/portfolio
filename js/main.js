@@ -32,7 +32,7 @@ function icon(n){const c=document.createElement('canvas');c.width=c.height=8;con
 const D=DATA;
 const RENDER={
  about:()=>`<h2>${esc(D.name)}</h2><p class=meta>${esc(D.headline||D.role)}</p><p class=meta>${esc(D.degree)} · ${esc(D.place)}</p>${(D.bio||[]).map(p=>`<p>${esc(p)}</p>`).join('')||SOON}<div class=stats>${D.stats.map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>${D.interests&&D.interests.length?`<h3 style="margin-top:12px">Currently into</h3><div class=chips>${D.interests.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}`,
- skills:()=>!D.skills.length?'':D.skills.map(g=>`<article><h3><span class=sw style="display:inline-block;margin-right:8px;background:${esc(g.color)}"></span>${esc(g.cat)}</h3><div class=chips>${g.items.map(t=>`<span>${esc(t)}</span>`).join('')}</div></article>`).join('')+`<p class=hint>Technologies I have explored or worked with, not a proficiency score. Each crop row is one category.</p>`,
+ skills:()=>!D.skills.length?'':D.skills.map(g=>`<article><h3><span class=sw style="display:inline-block;margin-right:8px;background:${esc(g.color)}"></span>${esc(g.cat)}</h3><div class=chips>${g.items.map(t=>`<span>${esc(t)}</span>`).join('')}</div></article>`).join('')+`<p class=hint>Technologies I have explored or worked with, not a proficiency score. Each soil row is one category and each crop one technology.</p>`,
  work:()=>D.jobs.map(j=>`<article><h3>${esc(j.role)}</h3><p class=meta>${[j.org,j.when].filter(Boolean).map(esc).join(' · ')}</p><ul>${j.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></article>`).join(''),
  proj:()=>!D.projects.length?'':D.projects.map(p=>`<article><h3><span class=gemdot style="background:${esc(p.color)}"></span>${esc(p.name)}</h3><p class=meta>${esc(p.cat||'')}</p>${(Array.isArray(p.desc)?p.desc:[p.desc]).map(t=>`<p>${esc(t)}</p>`).join('')}<div class=chips>${p.tech.map(t=>`<span>${esc(t)}</span>`).join('')}</div>${p.note?`<p class=hint>${esc(p.note)}</p>`:''}${p.url?`<p><a href="${esc(url(p.url))}" target="_blank" rel="noopener">View project</a></p>`:''}</article>`).join('')+`<p class=hint>Each glowing crystal in the greenhouse is one project.</p>`,
  edu:()=>D.edu.map(e=>`<article><h3>${esc(e.what)}</h3><p class=meta>${[e.where,e.when].filter(Boolean).map(esc).join(' · ')}</p>${e.note?`<p>${esc(e.note)}</p>`:''}</article>`).join('')+(D.certs.length?`<h3 style="margin-top:10px">Certificates</h3><ul>${D.certs.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''),
@@ -193,8 +193,10 @@ const roofG=grp(H0,0,3.2,0);roof(roofG,8,2.5,6.8,'#3f8f8a',0,0,0);box(roofG,8,.2
 
 /* ---- 1 skill field ---- */
 const F=grp(scene,BC[1].x,0,BC[1].z);const crops=[];
-D.skills.forEach((sk,r)=>{const c=sk.color,l=7,z=2.4-r*1.15;box(F,9.8,.12,.85,'#6b4426',0,0,z);
- for(let k=0;k<8;k++){const g=grp(F,-4.2+k*1.2,.1,z);box(g,.1,.7,.1,'#3f8f2e',0,0,0);box(g,.6,.1,.18,'#4fae3c',0,.3,0);box(g,.18,.1,.5,'#4fae3c',0,.45,0);box(g,.36,.36,.36,c,0,.62,0);g.scale.setScalar(.001);crops.push({g,size:.5+l*.08,k})}});
+/* one soil row per skill category, one crop per technology in it (up to 8) */
+const rowStep=Math.min(1.7,6/Math.max(1,D.skills.length-1));
+D.skills.forEach((sk,r)=>{const c=sk.color,z=2.4-r*rowStep,n=Math.max(1,Math.min(8,sk.items.length));box(F,9.8,.12,.85,'#6b4426',0,0,z);
+ for(let k=0;k<n;k++){const g=grp(F,(k-(n-1)/2)*1.2,.1,z);box(g,.1,.7,.1,'#3f8f2e',0,0,0);box(g,.6,.1,.18,'#4fae3c',0,.3,0);box(g,.18,.1,.5,'#4fae3c',0,.45,0);box(g,.36,.36,.36,c,0,.62,0);g.scale.setScalar(.001);crops.push({g,size:1+rnd()*.25,k})}});
 for(let x=-5.4;x<=5.41;x+=1.2){if(Math.abs(x)>.7)box(F,.2,.9,.2,'#8a5a32',x,0,3.4);box(F,.2,.9,.2,'#8a5a32',x,0,-4.6)}
 for(let z=3.4;z>=-4.61;z-=1.2){box(F,.2,.9,.2,'#8a5a32',-5.4,0,z);box(F,.2,.9,.2,'#8a5a32',5.4,0,z)}
 box(F,4.6,.12,.1,'#a8743f',-3.1,.6,3.4);box(F,4.6,.12,.1,'#a8743f',3.1,.6,3.4);box(F,10.8,.12,.1,'#a8743f',0,.6,-4.6);box(F,.1,.12,8,'#a8743f',-5.4,.6,-.6);box(F,.1,.12,8,'#a8743f',5.4,.6,-.6);
