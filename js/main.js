@@ -241,7 +241,7 @@ const M=grp(scene,BC[5].x,0,BC[5].z);
 box(M,10,.4,7,'#d8d2c2',0,0,0);box(M,9,3.6,5,'#ece6d6',0,.4,-.6);roof(M,10.2,1.6,7,'#cfc8b6',0,4,0);
 for(let k=0;k<6;k++)cyl(M,.3,3.6,'#f7f3ea',-3.75+k*1.5,.4,2.9,8);box(M,1.6,2.4,.1,'#5a4a3a',0,.4,1.92);
 const trophies=[];D.awards.forEach((a,k,arr)=>{const x=arr.length>1?-3+k*(6/(arr.length-1)):0;box(M,.9,1.1,.9,'#bdb6a4',x,0,5.2);
- const t=grp(M,x,1.1,5.2);box(t,.5,.12,.5,'#8a6a2a',0,0,0);box(t,.12,.35,.12,'#e8b830',0,.12,0);const cup=cyl(t,.3,.45,'#f2c443',0,.47,0,8);box(t,.12,.25,.1,'#f2c443',-.38,.6,0);box(t,.12,.25,.1,'#f2c443',.38,.6,0);trophies.push(t)});
+ const t=grp(M,x,1.1,5.2);box(t,.5,.12,.5,'#8a6a2a',0,0,0);box(t,.12,.35,.12,'#e8b830',0,.12,0);cyl(t,.3,.45,'#f2c443',0,.47,0,8);box(t,.12,.25,.1,'#f2c443',-.38,.6,0);box(t,.12,.25,.1,'#f2c443',.38,.6,0);trophies.push(t)});
 
 /* ---- 6 mail pier ---- */
 const MB=grp(scene,ST[6].x-2.6,0,ST[6].z-1.4);box(MB,.16,1,.16,'#7a4a26',0,0,0);box(MB,.55,.5,.9,'#3d6fb6',0,1,0);box(MB,.6,.12,.95,'#2f5a96',0,1.5,0);
@@ -276,20 +276,22 @@ function burst(){const c=new THREE.Color(['#ff6b8b','#ffd84a','#5fd3e8','#b48cff
 
 /* ---- day cycle ---- */
 const KF=[[0,'#ffd2a1',.7,'#ffe3c4',.55,'#ffe7d2'],[.18,'#fff4e0',.95,'#d9ecff',.6,'#ffffff'],[.62,'#fff1d6',.95,'#d9ecff',.6,'#ffffff'],[.8,'#ff9a5c',.75,'#ffc29a',.5,'#ffcaa6'],[.9,'#9aa0e0',.5,'#7a88cc',.65,'#a8aee0'],[1,'#8a94dc',.45,'#6a78b8',.65,'#9aa2d8']].map(k=>[k[0],new THREE.Color(k[1]),k[2],new THREE.Color(k[3]),k[4],new THREE.Color(k[5])]);
-const cA=new THREE.Color(),cB=new THREE.Color(),cT=new THREE.Color();
+const cT=new THREE.Color(),tintEl=$('tint');let tintHex='';
 function dayAt(t){let j=0;while(j<KF.length-2&&t>KF[j+1][0])j++;const a=KF[j],b=KF[j+1],k=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0])));
- sun.color.copy(a[1]).lerp(b[1],k);sun.intensity=lerp(a[2],b[2],k);hemi.color.copy(a[3]).lerp(b[3],k);hemi.intensity=lerp(a[4],b[4],k);cT.copy(a[5]).lerp(b[5],k);$('tint').style.background='#'+cT.getHexString()}
+ sun.color.copy(a[1]).lerp(b[1],k);sun.intensity=lerp(a[2],b[2],k);hemi.color.copy(a[3]).lerp(b[3],k);hemi.intensity=lerp(a[4],b[4],k);cT.copy(a[5]).lerp(b[5],k);const hx=cT.getHexString();if(hx!==tintHex){tintHex=hx;tintEl.style.background='#'+hx}}
 
 /* ---- scroll → player ---- */
 let tS=0,tC=0,T=0,last=performance.now(),Vcur=11,visited=-1,openK=0;
 const camT=new V3(0,0,-5),prev=new V3(),dogV=new V3();
 function readScroll(){const m=document.documentElement.scrollHeight-innerHeight;tS=m>0?Math.min(1,Math.max(0,scrollY/m)):0}
 addEventListener('scroll',readScroll,{passive:true});
-function posAt(i,s,out){if(i===0){const a=new V3(-.6,0,BC[0].z+.6),d=new V3(0,0,BC[0].z+3.6);
+const inBed=new V3(-.6,0,BC[0].z+.6),atDoor=new V3(0,0,BC[0].z+3.6),houseView=BC[0].clone().add(new V3(0,0,1.2));
+function posAt(i,s,out){if(i===0){const a=inBed,d=atDoor;
    if(s<.2)return out.copy(a);if(s<.3)return out.copy(a).lerp(d,ss(.2,.3,s));return out.copy(d).lerp(ST[0],ss(.3,.42,s))}
  return out.copy(curve.getPoint((i-1+ss(0,.4,s))/(N-1)))}
 function resize(){const w=innerWidth,h=innerHeight,px=w<600?2:3;R.setPixelRatio(1);R.setSize(Math.ceil(w/px),Math.ceil(h/px),false);readScroll()}
 addEventListener('resize',resize);resize();tC=tS;
+const ui={panel:$('panel'),title:$('title'),hint:$('hint'),vis:$('cVis'),time:$('cTime'),e:$('eFill')};let lastTime='',lastE='';
 const pos=new V3(),tgt=new V3(),tmp=new V3();let night=0,face=0,walkPh=0,lastArea=-1;
 
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
@@ -332,16 +334,16 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  // ui state
  const open=i===0?s>.42:s>.4;
  if(i!==lastArea){setArea(i);if(lastArea!==-1||i>0)banner(i);lastArea=i}
- $('panel').classList.toggle('on',open);setHash(i,open);openK+=((open?1:0)-openK)*Math.min(1,dt*4);
- if(open&&i>visited){visited=i;$('cVis').textContent=`Visited ${i+1}/${N}`;slots.forEach((sl,k)=>sl.classList.toggle('seen',k<=i))}
- const showTitle=i===0&&s<.12;$('title').classList.toggle('off',!showTitle);$('hint').style.opacity=i===0&&s<.04?1:0;
- const mins=360+Math.floor(tC*108)*10,h=Math.floor(mins/60)%24;$('cTime').textContent=`${h%12||12}:${String(mins%60).padStart(2,'0')}${h<12?'am':'pm'}`;
- const e=$('eFill');e.style.height=Math.max(6,(1-tC*.85)*100)+'%';e.style.background=tC>.7?'linear-gradient(90deg,#ffd84a,#e0902a)':'';
+ ui.panel.classList.toggle('on',open);setHash(i,open);openK+=((open?1:0)-openK)*Math.min(1,dt*4);
+ if(open&&i>visited){visited=i;ui.vis.textContent=`Visited ${i+1}/${N}`;slots.forEach((sl,k)=>sl.classList.toggle('seen',k<=i))}
+ const showTitle=i===0&&s<.12;ui.title.classList.toggle('off',!showTitle);ui.hint.style.opacity=i===0&&s<.04?1:0;
+ const mins=360+Math.floor(tC*108)*10,h=Math.floor(mins/60)%24;const tt=`${h%12||12}:${String(mins%60).padStart(2,'0')}${h<12?'am':'pm'}`;if(tt!==lastTime){lastTime=tt;ui.time.textContent=tt}
+ const eh=Math.max(6,(1-tC*.85)*100).toFixed(1)+'%';if(eh!==lastE){lastE=eh;ui.e.style.height=eh;ui.e.style.background=tC>.7?'linear-gradient(90deg,#ffd84a,#e0902a)':''}
  // camera
  const w=innerWidth,hgt=innerHeight,asp=w/hgt;
  const Vb=i===0?lerp(14,19,ss(.1,.42,s)):19;Vcur+=(Vb-Vcur)*Math.min(1,dt*4);
  const V=Vcur*Math.max(1,Math.min(1.7,1/asp));
- tgt.copy(pos).lerp(BC[i],.32);if(i===0&&s<.25)tgt.copy(BC[0]).add(new V3(0,0,1.2));
+ tgt.copy(pos).lerp(BC[i],.32);if(i===0&&s<.25)tgt.copy(houseView);
  if(w>900)tgt.x+=V*asp*.17*openK;else tgt.z+=V*.2*openK;
  camT.lerp(tgt,Math.min(1,dt*4));
  cam.left=-V*asp/2;cam.right=V*asp/2;cam.top=V/2;cam.bottom=-V/2;cam.updateProjectionMatrix();
