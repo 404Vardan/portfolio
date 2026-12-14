@@ -3,13 +3,13 @@
 const DATA=window.PORTFOLIO_DATA;
 
 const AREAS=[
- {k:'about',place:'Farmhouse',label:'About me',icon:'house'},
- {k:'skills',place:'Skill field',label:'Skills',icon:'sprout'},
- {k:'work',place:'Work barn',label:'Experience',icon:'case'},
- {k:'proj',place:'Project greenhouse',label:'Projects',icon:'gem'},
- {k:'edu',place:'Schoolhouse',label:'Education',icon:'book'},
- {k:'awards',place:'Trophy hall',label:'Achievements',icon:'cup'},
- {k:'contact',place:'Mail pier',label:'Contact',icon:'mail'}];
+ {k:'about',slug:'about',place:'Farmhouse',label:'About me',icon:'house'},
+ {k:'skills',slug:'skills',place:'Skill field',label:'Skills',icon:'sprout'},
+ {k:'work',slug:'experience',place:'Work barn',label:'Experience',icon:'case'},
+ {k:'proj',slug:'projects',place:'Project greenhouse',label:'Projects',icon:'gem'},
+ {k:'edu',slug:'education',place:'Schoolhouse',label:'Education',icon:'book'},
+ {k:'awards',slug:'achievements',place:'Trophy hall',label:'Achievements',icon:'cup'},
+ {k:'contact',slug:'contact',place:'Mail pier',label:'Contact',icon:'mail'}];
 const N=AREAS.length;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -52,7 +52,13 @@ const now=new Date();$('cDay').textContent=now.toLocaleDateString('en-US',{weekd
 const bar=$('bar');
 AREAS.forEach((a,i)=>{const b=document.createElement('button');b.className='slot';b.title=a.label;b.setAttribute('aria-label',`${i+1}: ${a.place}, ${a.label}`);b.innerHTML=`<b>${i+1}</b>`;b.appendChild(icon(a.icon));b.onclick=()=>jump(i);bar.appendChild(b)});
 const slots=[...bar.children];
-function jump(i){const m=document.documentElement.scrollHeight-innerHeight;scrollTo({top:((i+0.64)/N)*m,behavior:reduce?'auto':'smooth'})}
+function jump(i,instant){const m=document.documentElement.scrollHeight-innerHeight;scrollTo({top:((i+0.64)/N)*m,behavior:instant||reduce?'auto':'smooth'})}
+/* shareable links: #about, #skills, #experience, #projects, #education, #achievements, #contact */
+const fromHash=()=>AREAS.findIndex(a=>'#'+a.slug===location.hash);
+function setHash(i,open){const want=open?'#'+AREAS[i].slug:'';if(location.hash!==want)history.replaceState(null,'',want||location.pathname+location.search)}
+addEventListener('hashchange',()=>{const i=fromHash();if(i>=0)jump(i)});
+if('scrollRestoration' in history&&fromHash()>=0)history.scrollRestoration='manual';
+if(fromHash()>=0)jump(fromHash(),true);
 
 /* journal */
 $('jPages').innerHTML=AREAS.map(a=>`<section><p class=jh>${esc(a.place)} · ${esc(a.label)}</p>${a.k==='about'?'':`<h2>${esc(a.label)}</h2>`}${sectionHTML(a.k)}</section>`).join('');
@@ -85,7 +91,7 @@ function banner(i){const a=AREAS[i],b=$('banner');b.innerHTML=`${esc(a.place)}<s
 /* fallback when 3D can't run: panels still follow the scroll */
 function lite(msg){$('c').style.display='none';$('hint').textContent=msg;
  const upd=()=>{const m=document.documentElement.scrollHeight-innerHeight,t=m>0?scrollY/m:0,x=Math.min(.99999,t)*N,i=Math.floor(x),s=x-i;
-  if(i!==curArea)setArea(i);$('panel').classList.toggle('on',i>0||s>.12);$('title').classList.toggle('off',!(i===0&&s<.12));$('hint').style.opacity=i===0&&s<.12?1:0};
+  if(i!==curArea)setArea(i);$('panel').classList.toggle('on',i>0||s>.12);setHash(i,i>0||s>.12);$('title').classList.toggle('off',!(i===0&&s<.12));$('hint').style.opacity=i===0&&s<.12?1:0};
  addEventListener('scroll',upd,{passive:true});upd()}
 if(!window.THREE){lite('The 3D valley could not load. Scroll or open the journal to read everything.');return}
 
@@ -326,7 +332,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  // ui state
  const open=i===0?s>.42:s>.4;
  if(i!==lastArea){setArea(i);if(lastArea!==-1||i>0)banner(i);lastArea=i}
- $('panel').classList.toggle('on',open);openK+=((open?1:0)-openK)*Math.min(1,dt*4);
+ $('panel').classList.toggle('on',open);setHash(i,open);openK+=((open?1:0)-openK)*Math.min(1,dt*4);
  if(open&&i>visited){visited=i;$('cVis').textContent=`Visited ${i+1}/${N}`;slots.forEach((sl,k)=>sl.classList.toggle('seen',k<=i))}
  const showTitle=i===0&&s<.12;$('title').classList.toggle('off',!showTitle);$('hint').style.opacity=i===0&&s<.04?1:0;
  const mins=360+Math.floor(tC*108)*10,h=Math.floor(mins/60)%24;$('cTime').textContent=`${h%12||12}:${String(mins%60).padStart(2,'0')}${h<12?'am':'pm'}`;
