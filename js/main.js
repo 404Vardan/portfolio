@@ -62,8 +62,8 @@ $('jbtn').onclick=openJ;$('tj').onclick=openJ;$('jclose').onclick=closeJ;
 J.addEventListener('click',e=>{if(e.target===J)closeJ()});
 $('start').onclick=()=>jump(0);
 document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;
-  navigator.clipboard.writeText(D.contact.email).then(()=>b.textContent='Copied!',()=>b.textContent='Select the email above').finally(()=>setTimeout(()=>b.textContent='Copy email',1800))});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&J.classList.contains('on'))closeJ();else if(e.key==='j'||e.key==='J'){J.classList.contains('on')?closeJ():openJ()}else if(/^[1-9]$/.test(e.key)&&+e.key<=N&&!J.classList.contains('on'))jump(+e.key-1)});
+  (navigator.clipboard?navigator.clipboard.writeText(D.contact.email):Promise.reject()).then(()=>b.textContent='Copied!',()=>b.textContent='Select the email above').finally(()=>setTimeout(()=>b.textContent='Copy email',1800))});
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'&&J.classList.contains('on'))closeJ();else if(e.key==='j'||e.key==='J'){J.classList.contains('on')?closeJ():openJ()}else if(/^[1-9]$/.test(e.key)&&+e.key<=N&&!J.classList.contains('on'))jump(+e.key-1)});
 
 /* panel */
 let curArea=-1,typer;
@@ -77,7 +77,12 @@ function setArea(i){curArea=i;const a=AREAS[i];
 let bannerT;
 function banner(i){const a=AREAS[i],b=$('banner');b.innerHTML=`${esc(a.place)}<small>${esc(a.label)}</small>`;b.classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.remove('on'),1900)}
 
-if(!window.THREE){$('hint').textContent='The 3D valley could not load. Open the journal to read everything.';setArea(0);return}
+/* fallback when 3D can't run: panels still follow the scroll */
+function lite(msg){$('c').style.display='none';$('hint').textContent=msg;
+ const upd=()=>{const m=document.documentElement.scrollHeight-innerHeight,t=m>0?scrollY/m:0,x=Math.min(.99999,t)*N,i=Math.floor(x),s=x-i;
+  if(i!==curArea)setArea(i);$('panel').classList.toggle('on',i>0||s>.12);$('title').classList.toggle('off',!(i===0&&s<.12));$('hint').style.opacity=i===0&&s<.12?1:0};
+ addEventListener('scroll',upd,{passive:true});upd()}
+if(!window.THREE){lite('The 3D valley could not load. Scroll or open the journal to read everything.');return}
 
 /* =================== 3D WORLD =================== */
 let s0=7;const rnd=()=>(s0=(s0*16807)%2147483647)/2147483647;
@@ -85,7 +90,7 @@ const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const lerp=(a,b,k)=>a+(b-a)*k;
 const V3=THREE.Vector3;
 const cv=$('c');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:false});
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:false})}catch(err){lite('Your browser can\'t show the 3D valley. Scroll or open the journal to read everything.');return}
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.BasicShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#5f9e3e');
 const cam=new THREE.OrthographicCamera(-1,1,1,-1,1,300);
